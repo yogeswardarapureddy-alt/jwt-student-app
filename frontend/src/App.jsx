@@ -3,16 +3,14 @@ import React, { useState } from "react";
 import axios from "axios";
 import "./App.css";
 
-const API = "https://jwt-student-app.onrender.com/api";
+const API = "https://jwt-student-app-32vf.onrender.com";
 
 function App() {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
-
     const [token, setToken] = useState(
         localStorage.getItem("token") || ""
     );
-
     const [students, setStudents] = useState([]);
     const [name, setName] = useState("");
     const [course, setCourse] = useState("");
@@ -24,7 +22,7 @@ function App() {
 
         try {
             const response = await axios.post(
-                `${API}/login`,
+                `${API}/api/login`,
                 { username, password }
             );
 
@@ -49,7 +47,7 @@ function App() {
     const fetchStudents = async (jwtToken = token) => {
         try {
             const response = await axios.get(
-                `${API}/students`,
+                `${API}/api/students`,
                 {
                     headers: {
                         Authorization: `Bearer ${jwtToken}`
@@ -73,7 +71,7 @@ function App() {
 
         try {
             await axios.post(
-                `${API}/students`,
+                `${API}/api/students`,
                 { name, course },
                 {
                     headers: {
@@ -89,7 +87,7 @@ function App() {
             setCourse("");
 
             setMessage(
-                `🎓 Student Added Successfully! Welcome, ${addedName}! Course: ${addedCourse}.`
+                `Student Added Successfully! Welcome, ${addedName}! Course: ${addedCourse}.`
             );
             setMessageType("success");
 
@@ -107,7 +105,7 @@ function App() {
     const deleteStudent = async (id) => {
         try {
             await axios.delete(
-                `${API}/students/${id}`,
+                `${API}/api/students/${id}`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -145,9 +143,11 @@ function App() {
 
             <h1>Secure Student Management</h1>
 
-            <p className={`message ${messageType}`}>
-                {message}
-            </p>
+            {message && (
+                <p className={`message ${messageType}`}>
+                    {message}
+                </p>
+            )}
 
             {!token ? (
 
