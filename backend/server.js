@@ -11,8 +11,6 @@ const app = express();
 app.use(cors({
     origin: [
         "http://localhost:5173",
-        "https://jwt-student-app-2-4214.onrender.com",
-        "https://jwt-student-app-lemon.vercel.app",
         "https://jwt-student-app-tydm.vercel.app"
     ],
     methods: ["GET", "POST", "DELETE", "OPTIONS"],
