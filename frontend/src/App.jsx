@@ -17,43 +17,39 @@ function App() {
     const [name, setName] = useState("");
     const [course, setCourse] = useState("");
     const [message, setMessage] = useState("");
+    const [messageType, setMessageType] = useState("");
 
-    // Login
     const handleLogin = async (e) => {
         e.preventDefault();
 
         try {
             const response = await axios.post(
-                `${API}/api/login`,
-                {
-                    username,
-                    password
-                }
+                `${API}/login`,
+                { username, password }
             );
 
             const receivedToken = response.data.token;
 
             localStorage.setItem("token", receivedToken);
             setToken(receivedToken);
-            setMessage("Login successful!");
+            setMessage("Welcome! Login successful.");
+            setMessageType("success");
 
             await fetchStudents(receivedToken);
 
         } catch (error) {
-            console.error("Login error:", error);
-
             setMessage(
                 error.response?.data?.message ||
                 "Login failed. Please check your connection."
             );
+            setMessageType("error");
         }
     };
 
-    // Fetch students
     const fetchStudents = async (jwtToken = token) => {
         try {
             const response = await axios.get(
-                `${API}/api/students`,
+                `${API}/students`,
                 {
                     headers: {
                         Authorization: `Bearer ${jwtToken}`
@@ -64,26 +60,21 @@ function App() {
             setStudents(response.data.students);
 
         } catch (error) {
-            console.error("Fetch students error:", error);
-
             setMessage(
                 error.response?.data?.message ||
                 "Unable to fetch students"
             );
+            setMessageType("error");
         }
     };
 
-    // Add student
     const addStudent = async (e) => {
         e.preventDefault();
 
         try {
             await axios.post(
-                `${API}/api/students`,
-                {
-                    name,
-                    course
-                },
+                `${API}/students`,
+                { name, course },
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -91,27 +82,32 @@ function App() {
                 }
             );
 
+            const addedName = name;
+            const addedCourse = course;
+
             setName("");
             setCourse("");
-            setMessage("Student added successfully!");
+
+            setMessage(
+                `🎓 Student Added Successfully! Welcome, ${addedName}! Course: ${addedCourse}.`
+            );
+            setMessageType("success");
 
             await fetchStudents();
 
         } catch (error) {
-            console.error("Add student error:", error);
-
             setMessage(
                 error.response?.data?.message ||
                 "Unable to add student"
             );
+            setMessageType("error");
         }
     };
 
-    // Delete student
     const deleteStudent = async (id) => {
         try {
             await axios.delete(
-                `${API}/api/students/${id}`,
+                `${API}/students/${id}`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -120,20 +116,19 @@ function App() {
             );
 
             setMessage("Student deleted successfully!");
+            setMessageType("success");
 
             await fetchStudents();
 
         } catch (error) {
-            console.error("Delete student error:", error);
-
             setMessage(
                 error.response?.data?.message ||
                 "Delete failed"
             );
+            setMessageType("error");
         }
     };
 
-    // Logout
     const logout = () => {
         localStorage.removeItem("token");
 
@@ -142,6 +137,7 @@ function App() {
         setUsername("");
         setPassword("");
         setMessage("Logged out successfully");
+        setMessageType("success");
     };
 
     return (
@@ -149,7 +145,9 @@ function App() {
 
             <h1>Secure Student Management</h1>
 
-            <p className="message">{message}</p>
+            <p className={`message ${messageType}`}>
+                {message}
+            </p>
 
             {!token ? (
 
@@ -161,9 +159,7 @@ function App() {
                         type="text"
                         placeholder="Username"
                         value={username}
-                        onChange={e =>
-                            setUsername(e.target.value)
-                        }
+                        onChange={e => setUsername(e.target.value)}
                         required
                     />
 
@@ -171,15 +167,11 @@ function App() {
                         type="password"
                         placeholder="Password"
                         value={password}
-                        onChange={e =>
-                            setPassword(e.target.value)
-                        }
+                        onChange={e => setPassword(e.target.value)}
                         required
                     />
 
-                    <button type="submit">
-                        Login
-                    </button>
+                    <button type="submit">Login</button>
 
                 </form>
 
@@ -191,36 +183,27 @@ function App() {
 
                     <p>JWT Authentication Successful!</p>
 
-                    <button onClick={logout}>
-                        Logout
-                    </button>
+                    <button onClick={logout}>Logout</button>
 
                     <button onClick={() => fetchStudents()}>
                         Get Students
                     </button>
 
-                    <form
-                        onSubmit={addStudent}
-                        className="add-form"
-                    >
+                    <form onSubmit={addStudent} className="add-form">
 
                         <h3>Add New Student</h3>
 
                         <input
                             placeholder="Student Name"
                             value={name}
-                            onChange={e =>
-                                setName(e.target.value)
-                            }
+                            onChange={e => setName(e.target.value)}
                             required
                         />
 
                         <input
                             placeholder="Course"
                             value={course}
-                            onChange={e =>
-                                setCourse(e.target.value)
-                            }
+                            onChange={e => setCourse(e.target.value)}
                             required
                         />
 
@@ -250,9 +233,7 @@ function App() {
                                 <tr key={student.id}>
 
                                     <td>{student.id}</td>
-
                                     <td>{student.name}</td>
-
                                     <td>{student.course}</td>
 
                                     <td>
